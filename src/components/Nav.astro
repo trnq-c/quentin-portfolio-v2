@@ -1,0 +1,17 @@
+<nav class="nav" id="site-nav">
+  <a href="#top" class="nav__mark"><b>Quentin</b> Tran<span class="dot">.</span></a>
+  <div class="nav__links">
+    <a href="#galerie">Galerie</a>
+    <a href="#apropos">À propos</a>
+    <a href="#contact" class="nav__cta">Contact</a>
+  </div>
+</nav>
+
+<script>
+  const nav = document.getElementById('site-nav');
+  function onScroll() {
+    nav?.classList.toggle('scrolled', window.scrollY > 60);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>

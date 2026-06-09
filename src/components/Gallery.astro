@@ -1,0 +1,119 @@
+---
+import { photos, regions } from '../data/photos.js';
+---
+
+<section class="gallery section-pad" id="galerie">
+  <div class="wrap">
+    <div class="gallery__head">
+      <div>
+        <div class="eyebrow">Carnet visuel</div>
+        <h2 class="gallery__title">La galerie</h2>
+      </div>
+      <div class="filters">
+        {regions.map(r => (
+          <button
+            class={r.key === 'all' ? 'active' : ''}
+            data-filter={r.key}
+          >{r.label}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="grid grid--masonry" id="gallery-grid">
+      {photos.map(p => (
+        <figure
+          class="tile"
+          data-id={p.id}
+          data-region={p.region}
+          data-place={p.place}
+          data-title={p.title}
+          data-ph={p.ph}
+          style={`--ar: ${p.ar}`}
+        >
+          <div class="tile__media" style={`background: ${p.ph}`}>
+            {/* Ajoutez votre photo : <img src={`/images/${p.id}.jpg`} alt={p.title} loading="lazy" class="tile__img"> */}
+            <div class="tile__scrim"></div>
+            <div class="tile__expand" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+              </svg>
+            </div>
+            <figcaption class="tile__cap">
+              <span class="tile__place">{p.place}</span>
+              <span class="tile__name">{p.title}</span>
+            </figcaption>
+          </div>
+        </figure>
+      ))}
+    </div>
+
+    <div class="gallery__count" style="margin-top: 40px">
+      <b id="photo-count">{String(photos.length).padStart(2, '0')}</b>&nbsp; photographies affichées
+    </div>
+  </div>
+</section>
+
+<script>
+  const tiles = Array.from(document.querySelectorAll('.tile')) as HTMLElement[];
+  const filterBtns = document.querySelectorAll('.filters button') as NodeListOf<HTMLButtonElement>;
+  const countEl = document.getElementById('photo-count');
+  let currentFilter = 'all';
+
+  function getVisible() {
+    return tiles.filter(t =>
+      currentFilter === 'all' || t.dataset.region === currentFilter
+    );
+  }
+
+  function updateCount() {
+    if (countEl) countEl.textContent = String(getVisible().length).padStart(2, '0');
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const tile = en.target as HTMLElement;
+      const vis = getVisible();
+      const idx = vis.indexOf(tile);
+      tile.style.transitionDelay = Math.min(idx, 7) * 75 + 'ms';
+      tile.classList.add('reveal-in');
+      observer.unobserve(tile);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+  tiles.forEach(t => observer.observe(t));
+
+  // Filter
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentFilter = btn.dataset.filter ?? 'all';
+      filterBtns.forEach(b => b.classList.toggle('active', b === btn));
+
+      tiles.forEach(tile => {
+        const match = currentFilter === 'all' || tile.dataset.region === currentFilter;
+        if (match) {
+          tile.removeAttribute('hidden');
+          tile.classList.remove('reveal-in');
+          tile.style.transitionDelay = '0ms';
+          observer.observe(tile);
+        } else {
+          tile.setAttribute('hidden', '');
+          tile.classList.remove('reveal-in');
+          observer.unobserve(tile);
+        }
+      });
+
+      updateCount();
+    });
+  });
+
+  // Open lightbox on tile click
+  tiles.forEach(tile => {
+    tile.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('openLightbox', {
+        detail: { id: tile.dataset.id, filter: currentFilter }
+      }));
+    });
+  });
+</script>

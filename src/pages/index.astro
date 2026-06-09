@@ -1,0 +1,44 @@
+---
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Gallery from '../components/Gallery.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Lightbox from '../components/Lightbox.astro';
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Quentin Tran — Photographie de voyage. Indonésie, Turquie, Japon." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>Quentin Tran — Photographie de voyage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <Nav />
+    <Hero />
+    <Gallery />
+    <About />
+    <Contact />
+    <Lightbox />
+    <div class="grain"></div>
+
+    <script>
+      // Déclenche les animations d'entrée après le premier rendu
+      if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.documentElement.classList.add('intro-ready');
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

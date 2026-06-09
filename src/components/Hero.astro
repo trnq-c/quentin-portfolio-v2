@@ -1,0 +1,27 @@
+<header class="hero" id="top">
+  <div class="hero__media">
+    <div class="ph"></div>
+    <!-- Photo hero : décommentez et remplacez quand votre photo est prête -->
+    <!-- <img src="/images/hero.jpg" alt="Borobudur" class="hero__img"> -->
+  </div>
+  <div class="hero__scrim"></div>
+  <div class="hero__inner">
+    <div class="eyebrow hero__eyebrow">Photographie de voyage</div>
+    <h1 class="hero__name">
+      <span>Quentin</span>
+      <span>Tran</span>
+    </h1>
+    <div class="hero__sub">Indonésie · Turquie · Japon</div>
+    <div class="hero__rule"></div>
+  </div>
+  <button class="hero__discover" id="discover-btn">
+    Découvrir
+    <span class="chev"></span>
+  </button>
+</header>
+
+<script>
+  document.getElementById('discover-btn')?.addEventListener('click', () => {
+    document.getElementById('galerie')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
