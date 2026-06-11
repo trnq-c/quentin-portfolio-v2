@@ -31,7 +31,7 @@ import { photos, regions } from '../data/photos.js';
           style={`--ar: ${p.ar}`}
         >
           <div class="tile__media" style={`background: ${p.ph}`}>
-            {/* Ajoutez votre photo : <img src={`/images/${p.id}.jpg`} alt={p.title} loading="lazy" class="tile__img"> */}
+            <img src={`/images/${p.id}.jpg`} alt={`${p.title} — ${p.place}`} loading="lazy" class="tile__img" />
             <div class="tile__scrim"></div>
             <div class="tile__expand" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -57,7 +57,31 @@ import { photos, regions } from '../data/photos.js';
   const tiles = Array.from(document.querySelectorAll('.tile')) as HTMLElement[];
   const filterBtns = document.querySelectorAll('.filters button') as NodeListOf<HTMLButtonElement>;
   const countEl = document.getElementById('photo-count');
+  const grid = document.getElementById('gallery-grid');
   let currentFilter = 'all';
+
+  // Mosaique : chaque tuile occupe un nombre de lignes proportionnel a sa hauteur reelle.
+  function layoutMasonry() {
+    if (!grid) return;
+    const styles = getComputedStyle(grid);
+    const rowUnit = parseFloat(styles.gridAutoRows) || 1;
+    const gutter = parseFloat(styles.columnGap) || 20;
+    tiles.forEach(tile => {
+      const media = tile.querySelector('.tile__media') as HTMLElement | null;
+      if (!media) return;
+      const h = media.getBoundingClientRect().height;
+      const span = Math.max(1, Math.ceil((h + gutter) / rowUnit));
+      tile.style.gridRowEnd = 'span ' + span;
+    });
+  }
+
+  layoutMasonry();
+  window.addEventListener('load', layoutMasonry);
+  let resizeTimer: number;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(layoutMasonry, 120);
+  });
 
   function getVisible() {
     return tiles.filter(t =>
